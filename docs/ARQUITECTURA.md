@@ -183,3 +183,14 @@ sequenceDiagram
 ## 5. Despliegue
 
 Una sola imagen Docker en 3 etapas (`node` → `maven` → `jre`): Spring Boot sirve el frontend compilado desde `classpath:/static` con fallback a `index.html`. Render (plan Free) + Neon (PostgreSQL). Detalle en `docs/DESPLIEGUE.md` (se escribe al final).
+
+## 6. Frontend: sistema de diseño y decisiones
+
+- **Stack:** React 18 + Vite + Tailwind 4 (tokens en `@theme` de `frontend/src/index.css`), React Router 6 con carga diferida, Axios, react-leaflet 4.2.1 (la 5.x exige React 19), lucide-react. JavaScript, sin TypeScript.
+- **Paleta:** verde profundo (`bosque`), verde suave (`hoja`), blanco cálido (`crema`), beige (`arena`) y naranja (`naranja`) como acento. Los pares texto/fondo se eligieron para superar 4.5:1 (WCAG AA); el naranja de los botones es `#c4551a` con texto blanco (4.9:1).
+- **Tipografía:** Fraunces (títulos, cálida y con carácter) + Nunito Sans (cuerpo, legible a 16 px).
+- **Mobile-first:** barra inferior para clientes (Explorar, Mapa, Mis reservas, Perfil) y encabezado en escritorio; objetivos táctiles de 44 px o más; sin scroll horizontal (verificado en 390 px).
+- **Accesibilidad:** foco visible, etiquetas siempre visibles, errores con `role="alert"`, modal con `aria-modal`, Esc y foco devuelto, respeto de `prefers-reduced-motion`.
+- **Sesión:** el access token vive solo en memoria; el refresh es una cookie `HttpOnly` (verificado: `document.cookie` queda vacío). La renovación es de vuelo único: aunque React StrictMode ejecuta el efecto dos veces, se hace UNA sola petición `/auth/refresh`.
+- **Mapa:** OpenStreetMap con atribución obligatoria. Los mosaicos públicos de OSM son aptos para desarrollo y demos de bajo tráfico; con mucho tráfico se debería usar un proveedor de mosaicos propio o de pago, y no se hace ninguna geocodificación (las coordenadas las da el negocio con un pin).
+- **Ubicación:** API del navegador, nunca solicitada por sorpresa (solo con el botón "Usar mi ubicación", o en silencio si el permiso ya estaba concedido). Si se niega: centro de Bucaramanga.
