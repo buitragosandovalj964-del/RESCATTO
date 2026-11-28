@@ -26,4 +26,10 @@ export const publicacionesApi = {
     const { data } = await clienteApi.http.get('/public/categories', { signal });
     return data;
   },
+
+  /** Impacto público agregado. `dias` nulo = acumulado histórico. */
+  async impacto(dias, signal) {
+    const { data } = await clienteApi.http.get('/public/impact', { params: dias ? { days: dias } : {}, signal });
+    return data;
+  },
 };

@@ -79,13 +79,18 @@ public abstract class ApiTestBase extends IntegrationTestBase {
 
     protected AuthTestClient.Session verifiedBusinessOwnerAt(String name, String businessType, double latitude,
             double longitude) throws Exception {
+        return verifiedBusinessOwnerAt(name, businessType, latitude, longitude, "Cabecera", "Bucaramanga");
+    }
+
+    protected AuthTestClient.Session verifiedBusinessOwnerAt(String name, String businessType, double latitude,
+            double longitude, String neighborhood, String city) throws Exception {
         AuthTestClient.Session owner = auth.registerBusiness();
         Map<String, Object> business = new LinkedHashMap<>();
         business.put("name", name);
         business.put("businessType", businessType);
         business.put("address", "Calle 45 # 30-10");
-        business.put("neighborhood", "Cabecera");
-        business.put("city", "Bucaramanga");
+        business.put("neighborhood", neighborhood);
+        business.put("city", city);
         business.put("latitude", latitude);
         business.put("longitude", longitude);
         mockMvc.perform(post("/api/businesses/me")
