@@ -7,6 +7,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.rescatto.user.UserRepository;
 import java.util.LinkedHashMap;
 import java.util.Map;
+import java.util.UUID;
 import org.junit.jupiter.api.BeforeEach;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpHeaders;
@@ -46,15 +47,20 @@ public abstract class ApiTestBase extends IntegrationTestBase {
 
     /** Crea un usuario BUSINESS con su negocio ya VERIFIED (el flujo de verificación se prueba aparte). */
     protected AuthTestClient.Session verifiedBusinessOwner() throws Exception {
+        return verifiedBusinessOwnerAt("Negocio Demo Verificado", "BAKERY", 7.1193, -73.1227);
+    }
+
+    protected AuthTestClient.Session verifiedBusinessOwnerAt(String name, String businessType, double latitude,
+            double longitude) throws Exception {
         AuthTestClient.Session owner = auth.registerBusiness();
         Map<String, Object> business = new LinkedHashMap<>();
-        business.put("name", "Negocio Demo Verificado");
-        business.put("businessType", "BAKERY");
+        business.put("name", name);
+        business.put("businessType", businessType);
         business.put("address", "Calle 45 # 30-10");
         business.put("neighborhood", "Cabecera");
         business.put("city", "Bucaramanga");
-        business.put("latitude", 7.1193);
-        business.put("longitude", -73.1227);
+        business.put("latitude", latitude);
+        business.put("longitude", longitude);
         mockMvc.perform(post("/api/businesses/me")
                         .header(HttpHeaders.AUTHORIZATION, owner.bearer())
                         .contentType(MediaType.APPLICATION_JSON).content(json(business)))
@@ -62,5 +68,27 @@ public abstract class ApiTestBase extends IntegrationTestBase {
         jdbcTemplate.update("UPDATE business SET verification_status = 'VERIFIED', verified_at = now() "
                 + "WHERE owner_id = ?", owner.userId());
         return owner;
+    }
+
+    /** Publicación ACTIVE lista para reservar; los campos de {@code overrides} reemplazan a los de ejemplo. */
+    protected UUID createActiveListing(AuthTestClient.Session owner, Map<String, Object> overrides) throws Exception {
+        Map<String, Object> body = new LinkedHashMap<>();
+        body.put("name", "Combo de panes del día");
+        body.put("description", "Panes variados del día");
+        body.put("categoryId", 1);
+        body.put("originalPrice", 12000);
+        body.put("rescuePrice", 5000);
+        body.put("free", false);
+        body.put("quantity", 5);
+        body.put("pickupStart", java.time.Instant.now().plus(java.time.Duration.ofHours(1)));
+        body.put("pickupDeadline", java.time.Instant.now().plus(java.time.Duration.ofHours(4)));
+        body.put("publishNow", true);
+        body.putAll(overrides);
+        String response = mockMvc.perform(post("/api/businesses/me/listings")
+                        .header(HttpHeaders.AUTHORIZATION, owner.bearer())
+                        .contentType(MediaType.APPLICATION_JSON).content(json(body)))
+                .andExpect(status().isCreated())
+                .andReturn().getResponse().getContentAsString();
+        return UUID.fromString(objectMapper.readTree(response).get("id").asText());
     }
 }
