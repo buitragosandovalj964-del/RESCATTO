@@ -88,7 +88,7 @@ erDiagram
         smallint id PK
         varchar code UK
         varchar name
-        numeric kg_per_unit "factor estimado"
+        numeric kg_per_unit "SUPUESTO documentado, no medición"
     }
     FOOD_LISTING {
         uuid id PK
@@ -107,6 +107,7 @@ erDiagram
         text allergens
         varchar image_url
         varchar status "DRAFT|ACTIVE|SOLD_OUT|COMPLETED|EXPIRED|CANCELLED"
+        varchar cancel_reason
         timestamptz created_at
     }
     RESERVATION {
