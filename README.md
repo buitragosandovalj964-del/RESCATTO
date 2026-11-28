@@ -97,6 +97,7 @@ La página [`/impacto`](http://localhost:5173/impacto) muestra solo agregados re
 - **Un access token robado** vale hasta 15 min aunque se suspenda al usuario (el refresh sí se bloquea).
 - **Mosaicos de OpenStreetMap:** adecuados para demo; con tráfico real hace falta un proveedor propio.
 - **Navegador:** verificado en Chromium (Playwright). No probado en Safari/Firefox ni en dispositivos físicos. La trampa de foco del modal no se verificó con teclado real.
+- **Panel de admin parcial:** la interfaz cubre la cola de verificación y moderación de **negocios**. Levantar restricciones de clientes y cancelar publicaciones por moderación existen en la API (con pruebas) pero **no tienen pantalla**; tampoco hay listado de usuarios.
 - **No implementado:** recuperación de contraseña, verificación de correo, reseñas, QR, multi-ciudad.
 
 ## Roadmap

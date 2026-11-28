@@ -23,6 +23,7 @@ const Publicaciones = lazy(() => import('./paginas/negocio/Publicaciones.jsx'));
 const FormularioPublicacion = lazy(() => import('./paginas/negocio/FormularioPublicacion.jsx'));
 const ReservasNegocio = lazy(() => import('./paginas/negocio/ReservasNegocio.jsx'));
 const NotificacionesNegocio = lazy(() => import('./paginas/Notificaciones.jsx'));
+const NegociosAdmin = lazy(() => import('./paginas/admin/NegociosAdmin.jsx'));
 const Impacto = lazy(() => import('./paginas/Impacto.jsx'));
 const Metodologia = lazy(() => import('./paginas/Metodologia.jsx'));
 const Legal = lazy(() => import('./paginas/Legal.jsx'));
@@ -58,6 +59,9 @@ export default function App() {
                   <Route path="/negocio/reservas" element={<ReservasNegocio />} />
                   <Route path="/negocio/notificaciones" element={<NotificacionesNegocio />} />
                 </Route>
+              </Route>
+              <Route element={<RutaProtegida roles={['ADMIN']} />}>
+                <Route path="/admin" element={<NegociosAdmin />} />
               </Route>
               <Route element={<LayoutCliente />}>
                 <Route path="/explorar" element={<Explorar />} />
