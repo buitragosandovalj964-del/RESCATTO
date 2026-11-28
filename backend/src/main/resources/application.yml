@@ -59,6 +59,13 @@ rescatto:
     cancel-minutes-before-start: 60
     # R14: intentos fallidos de código por reserva antes de bloquearla.
     pickup-code-max-attempts: 5
+  demo:
+    # Carga de datos de ejemplo (negocios ficticios). Apagada por defecto; se activa con RESCATTO_DEMO_ENABLED=true.
+    enabled: ${RESCATTO_DEMO_ENABLED:false}
+    # Retraso antes de empezar: deja que la app arranque primero (clave en máquinas con CPU mínima).
+    start-delay-seconds: ${RESCATTO_DEMO_START_DELAY:20}
+    # Días de historia que se generan. Pocos = carga rápida.
+    days: ${RESCATTO_DEMO_DAYS:10}
   scheduling:
     # Expiración automática de reservas y publicaciones (la fuente de verdad es el backend, no n8n).
     enabled: ${RESCATTO_SCHEDULING_ENABLED:true}
