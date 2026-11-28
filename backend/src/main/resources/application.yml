@@ -5,6 +5,9 @@ spring:
     url: ${RESCATTO_DB_URL:jdbc:postgresql://localhost:5433/rescatto}
     username: ${RESCATTO_DB_USER:rescatto}
     password: ${RESCATTO_DB_PASSWORD:rescatto_dev}
+    hikari:
+      # Pocas conexiones: los planes gratuitos de PostgreSQL limitan las conexiones simultáneas.
+      maximum-pool-size: ${RESCATTO_DB_POOL:5}
   jpa:
     open-in-view: false
     hibernate:

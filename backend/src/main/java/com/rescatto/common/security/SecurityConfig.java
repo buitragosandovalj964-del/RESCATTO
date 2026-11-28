@@ -43,7 +43,10 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.POST, "/api/auth/register", "/api/auth/login",
                                 "/api/auth/refresh", "/api/auth/logout").permitAll()
                         .requestMatchers("/api/public/**").permitAll()
-                        .anyRequest().authenticated())
+                        // Toda la API exige sesión salvo lo público de arriba.
+                        .requestMatchers("/api/**").authenticated()
+                        // El resto es el frontend compilado (archivos estáticos y rutas de React Router): público.
+                        .anyRequest().permitAll())
                 .addFilterBefore(jwtAuthenticationFilter, UsernamePasswordAuthenticationFilter.class);
         return http.build();
     }

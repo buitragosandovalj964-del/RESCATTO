@@ -20,5 +20,24 @@ services:
       timeout: 3s
       retries: 10
 
+  # Aplicación completa (API + frontend) en un contenedor: docker compose --profile app up --build
+  app:
+    profiles: ["app"]
+    build: .
+    container_name: rescatto-app
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      RESCATTO_DB_URL: jdbc:postgresql://db:5432/rescatto
+      RESCATTO_DB_USER: rescatto
+      RESCATTO_DB_PASSWORD: rescatto_dev
+      RESCATTO_JWT_SECRET: clave-solo-para-pruebas-locales-con-docker-0123456789
+      RESCATTO_DEMO_ENABLED: "true"
+      RESCATTO_DEMO_START_DELAY: "15"
+      RESCATTO_DEMO_DAYS: "7"
+    ports:
+      - "8080:8080"
+
 volumes:
   rescatto-datos:

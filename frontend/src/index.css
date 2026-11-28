@@ -162,3 +162,16 @@
   z-index: 0;
   isolation: isolate;
 }
+
+/* Landing: titular revelado línea a línea con clip-path (no es el "fade desde abajo" genérico) y foto que se abre. */
+@keyframes revelar-linea {
+  from { clip-path: inset(0 0 100% 0); transform: translateY(0.25em); }
+  to { clip-path: inset(0 0 0 0); transform: translateY(0); }
+}
+@keyframes abrir-foto {
+  from { clip-path: inset(18% 18% 18% 18% round 999px 999px 24px 24px); }
+  to { clip-path: inset(0 0 0 0 round 999px 999px 24px 24px); }
+}
+.hero-linea { animation: revelar-linea 0.9s cubic-bezier(0.16, 1, 0.3, 1) both; }
+.hero-foto { animation: abrir-foto 1.2s cubic-bezier(0.16, 1, 0.3, 1) 0.2s both; }
+::selection { background: var(--color-naranja-100); color: var(--color-bosque-950); }

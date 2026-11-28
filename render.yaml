@@ -1,0 +1,29 @@
+# Blueprint de Render (plan gratuito). La base de datos es Neon (PostgreSQL): NO se usa la de Render, que expira a los 30 días.
+services:
+  - type: web
+    name: rescatto
+    runtime: docker
+    plan: free
+    healthCheckPath: /actuator/health
+    envVars:
+      # Los tres valores de la BD se pegan en el panel de Render (sync: false = no viven en el repositorio).
+      - key: RESCATTO_DB_URL
+        sync: false
+      - key: RESCATTO_DB_USER
+        sync: false
+      - key: RESCATTO_DB_PASSWORD
+        sync: false
+      # Render genera un secreto aleatorio para firmar los JWT.
+      - key: RESCATTO_JWT_SECRET
+        generateValue: true
+      - key: RESCATTO_COOKIE_SECURE
+        value: "true"
+      - key: RESCATTO_DB_POOL
+        value: "4"
+      # Datos de demostración: en un hilo aparte, con retraso y pocos días (la CPU del plan gratuito es mínima).
+      - key: RESCATTO_DEMO_ENABLED
+        value: "true"
+      - key: RESCATTO_DEMO_START_DELAY
+        value: "90"
+      - key: RESCATTO_DEMO_DAYS
+        value: "7"
