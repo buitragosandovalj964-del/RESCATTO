@@ -27,5 +27,7 @@ public abstract class IntegrationTestBase {
         registry.add("spring.datasource.url", POSTGRES::getJdbcUrl);
         registry.add("spring.datasource.username", POSTGRES::getUsername);
         registry.add("spring.datasource.password", POSTGRES::getPassword);
+        // Las pruebas disparan la expiración a mano (con datos controlados); el planificador real no corre.
+        registry.add("rescatto.scheduling.enabled", () -> "false");
     }
 }

@@ -52,6 +52,17 @@ rescatto:
     cookie-secure: ${RESCATTO_COOKIE_SECURE:false}
     login-max-attempts: 5
     login-lock-minutes: 15
+  reservation:
+    max-quantity-per-reservation: 5
+    max-active-per-client: 3
+    # R7: el cliente puede cancelar hasta N minutos ANTES DEL INICIO de la ventana de recogida.
+    cancel-minutes-before-start: 60
+    # R14: intentos fallidos de código por reserva antes de bloquearla.
+    pickup-code-max-attempts: 5
+  scheduling:
+    # Expiración automática de reservas y publicaciones (la fuente de verdad es el backend, no n8n).
+    enabled: ${RESCATTO_SCHEDULING_ENABLED:true}
+    expiration-interval-seconds: 60
   restriction:
     # R8: 3 inasistencias => restricción de 7 días (el admin puede levantarla).
     no-show-limit: 3

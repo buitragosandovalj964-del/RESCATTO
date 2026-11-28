@@ -45,6 +45,33 @@ public abstract class ApiTestBase extends IntegrationTestBase {
         return objectMapper.writeValueAsString(value);
     }
 
+    /**
+     * Lanza todas las tareas A LA VEZ (un latch las suelta juntas) y devuelve sus resultados.
+     * Es la base de las pruebas de concurrencia: hilos reales contra PostgreSQL real.
+     */
+    protected <T> java.util.List<T> runConcurrently(java.util.List<java.util.concurrent.Callable<T>> tasks)
+            throws Exception {
+        java.util.concurrent.CountDownLatch go = new java.util.concurrent.CountDownLatch(1);
+        java.util.concurrent.ExecutorService pool = java.util.concurrent.Executors.newFixedThreadPool(tasks.size());
+        try {
+            java.util.List<java.util.concurrent.Future<T>> futures = new java.util.ArrayList<>();
+            for (java.util.concurrent.Callable<T> task : tasks) {
+                futures.add(pool.submit(() -> {
+                    go.await();
+                    return task.call();
+                }));
+            }
+            go.countDown();
+            java.util.List<T> results = new java.util.ArrayList<>();
+            for (java.util.concurrent.Future<T> future : futures) {
+                results.add(future.get(60, java.util.concurrent.TimeUnit.SECONDS));
+            }
+            return results;
+        } finally {
+            pool.shutdownNow();
+        }
+    }
+
     /** Crea un usuario BUSINESS con su negocio ya VERIFIED (el flujo de verificación se prueba aparte). */
     protected AuthTestClient.Session verifiedBusinessOwner() throws Exception {
         return verifiedBusinessOwnerAt("Negocio Demo Verificado", "BAKERY", 7.1193, -73.1227);

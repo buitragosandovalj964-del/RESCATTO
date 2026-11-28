@@ -2,6 +2,8 @@ package com.rescatto.business;
 
 import com.rescatto.common.error.ApiException;
 import com.rescatto.common.web.PageResponse;
+import com.rescatto.notification.NotificationService;
+import com.rescatto.notification.NotificationType;
 import java.time.Clock;
 import java.util.UUID;
 import lombok.RequiredArgsConstructor;
@@ -19,6 +21,7 @@ public class BusinessVerificationService {
 
     private final BusinessRepository businessRepository;
     private final Clock clock;
+    private final NotificationService notifications;
 
     @Transactional(readOnly = true)
     public PageResponse<AdminBusinessResponse> list(VerificationStatus status, int page, int size) {
@@ -77,6 +80,33 @@ public class BusinessVerificationService {
             business.setVerifiedAt(clock.instant());
             business.setVerifiedBy(adminId);
         }
+        notifyOwner(business, expectedCurrent, target, reason);
         return AdminBusinessResponse.from(business);
+    }
+
+    /** Avisa al dueño del resultado, con el motivo cuando lo hay. */
+    private void notifyOwner(Business business, VerificationStatus previous, VerificationStatus target, String reason) {
+        NotificationType type;
+        String title;
+        String message;
+        if (target == VerificationStatus.VERIFIED && previous == VerificationStatus.SUSPENDED) {
+            type = NotificationType.BUSINESS_REACTIVATED;
+            title = "Tu negocio fue reactivado";
+            message = "«" + business.getName() + "» volvió a estar verificado y puede publicar.";
+        } else if (target == VerificationStatus.VERIFIED) {
+            type = NotificationType.BUSINESS_VERIFIED;
+            title = "¡Tu negocio fue verificado!";
+            message = "«" + business.getName() + "» ya puede publicar excedentes.";
+        } else if (target == VerificationStatus.REJECTED) {
+            type = NotificationType.BUSINESS_REJECTED;
+            title = "Tu negocio necesita correcciones";
+            message = "No pudimos verificar «" + business.getName() + "». Motivo: " + reason
+                    + ". Corrige los datos y vuelve a enviarlo.";
+        } else {
+            type = NotificationType.BUSINESS_SUSPENDED;
+            title = "Tu negocio fue suspendido";
+            message = "«" + business.getName() + "» fue suspendido. Motivo: " + reason + ".";
+        }
+        notifications.send(business.getOwner().getId(), type, title, message, null, null);
     }
 }
