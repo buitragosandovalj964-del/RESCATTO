@@ -2,6 +2,7 @@ import { ArrowLeft, Clock, Info, MapPin, Navigation, PackageCheck, ShieldAlert, 
 import { Link, useParams } from 'react-router-dom';
 import { publicacionesApi } from '../api/publicacionesApi.js';
 import { ImagenProducto } from '../componentes/explorar/TarjetaPublicacion.jsx';
+import PanelReserva from '../componentes/reservas/PanelReserva.jsx';
 import Boton from '../componentes/ui/Boton.jsx';
 import EstadoVacio from '../componentes/ui/EstadoVacio.jsx';
 import { Esqueleto } from '../componentes/ui/Esqueleto.jsx';
@@ -97,6 +98,8 @@ export default function DetalleProducto() {
             </p>
           </div>
 
+          <PanelReserva producto={producto} />
+
           {description && <p className="text-lg leading-relaxed">{description}</p>}
 
           <dl className="space-y-4">
@@ -154,12 +157,6 @@ export default function DetalleProducto() {
         </div>
       </div>
 
-      <div className="fixed inset-x-0 bottom-16 z-30 border-t border-arena-200 bg-crema/95 p-3 backdrop-blur lg:hidden">
-        <div className="mx-auto flex max-w-lg items-center justify-between gap-3 px-2">
-          <p className="font-display text-2xl font-bold text-bosque-800">{free ? 'Gratis' : formatearPrecio(rescuePrice)}</p>
-          <p className="text-sm font-bold text-suave">{tiempoRestante(pickupDeadline)}</p>
-        </div>
-      </div>
     </div>
   );
 }

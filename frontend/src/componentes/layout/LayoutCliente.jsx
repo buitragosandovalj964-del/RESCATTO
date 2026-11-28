@@ -3,6 +3,7 @@ import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-do
 import { destinoPorRol } from '../../auth/RutaProtegida.jsx';
 import { useAuth } from '../../auth/AuthContext.jsx';
 import Boton from '../ui/Boton.jsx';
+import CampanaNotificaciones from '../notificaciones/CampanaNotificaciones.jsx';
 import Logo from './Logo.jsx';
 
 const ENLACES = [
@@ -63,6 +64,7 @@ export default function LayoutCliente() {
           <div className="flex items-center gap-2">
             {usuario ? (
               <>
+                <CampanaNotificaciones />
                 {!esCliente && (
                   <Boton to={destinoPorRol(usuario)} variante="suave" tamano="sm">
                     Ir a mi panel

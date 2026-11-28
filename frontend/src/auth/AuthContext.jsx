@@ -52,9 +52,12 @@ export function AuthProvider({ children }) {
     setEstado('anonimo');
   }, []);
 
+  /** Reemplaza al usuario en memoria (p. ej. después de editar el perfil). */
+  const actualizarUsuario = useCallback((usuarioActualizado) => setUsuario(usuarioActualizado), []);
+
   const valor = useMemo(
-    () => ({ usuario, estado, iniciarSesion, registrar, cerrarSesion }),
-    [usuario, estado, iniciarSesion, registrar, cerrarSesion],
+    () => ({ usuario, estado, iniciarSesion, registrar, cerrarSesion, actualizarUsuario }),
+    [usuario, estado, iniciarSesion, registrar, cerrarSesion, actualizarUsuario],
   );
 
   return <AuthContext.Provider value={valor}>{children}</AuthContext.Provider>;
