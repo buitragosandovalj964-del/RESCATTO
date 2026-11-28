@@ -1,0 +1,24 @@
+name: rescatto
+
+# Base de datos local de RESCATTO.
+# Puerto 5433 en el host para no chocar con otros PostgreSQL locales (5432).
+services:
+  db:
+    image: postgres:16-alpine
+    container_name: rescatto-db
+    environment:
+      POSTGRES_DB: rescatto
+      POSTGRES_USER: rescatto
+      POSTGRES_PASSWORD: rescatto_dev
+    ports:
+      - "5433:5432"
+    volumes:
+      - rescatto-datos:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U rescatto -d rescatto"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+volumes:
+  rescatto-datos:
