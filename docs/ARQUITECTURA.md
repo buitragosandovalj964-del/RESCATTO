@@ -74,14 +74,15 @@ erDiagram
         varchar address
         varchar neighborhood
         varchar city
-        numeric latitude
+        numeric latitude "pin elegido por el negocio"
         numeric longitude
         varchar phone
         varchar opening_hours
         varchar image_url
         varchar verification_status "PENDING|VERIFIED|REJECTED|SUSPENDED"
-        varchar rejection_reason
+        varchar status_reason "motivo de rechazo o suspensión"
         timestamptz verified_at
+        uuid verified_by FK "admin que verificó"
     }
     FOOD_CATEGORY {
         smallint id PK

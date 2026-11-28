@@ -69,6 +69,7 @@ Regla transversal: el id del actor sale **siempre del token**; un recurso ajeno 
 - **R12 Impacto.** `kg estimados = Σ(unidades recogidas × kg_per_unit de la categoría)`. Factores en tabla `food_category`, documentados y etiquetados "estimado". Sin equivalencias ambientales.
 - **R13 Privacidad.** El registro exige aceptar términos y tratamiento de datos (Ley 1581 de 2012); se guarda la fecha de consentimiento.
 - **R14 Recogida.** El cliente muestra el código; el negocio lo valida (`PICKED_UP`). Máximo 5 intentos fallidos por reserva, luego se bloquea la validación por código y debe revisarlo el admin.
+- **R15 Verificación de negocios.** Flujo manual, sin integraciones: el negocio se registra (`PENDING`), el admin revisa y lo pasa a `VERIFIED` o `REJECTED` (con motivo obligatorio, visible para el dueño). Un negocio rechazado que corrige sus datos vuelve solo a `PENDING`. El admin puede `SUSPENDED` (con motivo) a uno verificado y reactivarlo después. Cada acción exige su estado de origen (`verify` y `reject` solo desde `PENDING`, `suspend` solo desde `VERIFIED`, `reactivate` solo desde `SUSPENDED`) y queda registrado quién verificó y cuándo. Solo un negocio `VERIFIED` publica. Un suspendido no puede editar. Las coordenadas las fija el negocio con un pin en el mapa (limitadas a Colombia); el servidor no geocodifica.
 
 ## 4. Criterios de aceptación clave
 
