@@ -45,13 +45,15 @@ public class ListingService {
     public ListingResponse create(UUID ownerId, ListingRequest request) {
         Business business = requireVerifiedBusiness(ownerId);
         Instant now = clock.instant();
-        ListingRules.validatePickupWindow(request.pickupStart(), request.pickupDeadline(), now);
+        Instant pickupStart = normalize(request.pickupStart());
+        Instant pickupDeadline = normalize(request.pickupDeadline());
+        ListingRules.validatePickupWindow(pickupStart, pickupDeadline, now);
         BigDecimal rescuePrice = ListingRules.resolveRescuePrice(request.free(), request.rescuePrice(),
                 request.originalPrice());
 
         FoodListing listing = new FoodListing();
         listing.setBusiness(business);
-        copyEditableFields(request, listing, rescuePrice);
+        copyEditableFields(request, listing, rescuePrice, pickupStart, pickupDeadline);
         listing.setTotalQuantity(request.quantity());
         listing.setAvailableQuantity(request.quantity());
 
@@ -92,16 +94,18 @@ public class ListingService {
             throw ApiException.conflict("Una publicación " + listing.getStatus() + " ya no se puede editar.");
         }
         Instant now = clock.instant();
-        ListingRules.validatePickupWindow(request.pickupStart(), request.pickupDeadline(), now);
+        Instant pickupStart = normalize(request.pickupStart());
+        Instant pickupDeadline = normalize(request.pickupDeadline());
+        ListingRules.validatePickupWindow(pickupStart, pickupDeadline, now);
         BigDecimal rescuePrice = ListingRules.resolveRescuePrice(request.free(), request.rescuePrice(),
                 request.originalPrice());
 
         int reserved = listing.reservedQuantity();
         if (reserved > 0) {
-            guardAgainstChangesThatHurtReservations(listing, request, reserved);
+            guardAgainstChangesThatHurtReservations(listing, request, reserved, pickupStart, pickupDeadline);
         }
 
-        copyEditableFields(request, listing, rescuePrice);
+        copyEditableFields(request, listing, rescuePrice, pickupStart, pickupDeadline);
         listing.setTotalQuantity(request.quantity());
         listing.setAvailableQuantity(request.quantity() - reserved);
         syncStatusWithQuantity(listing);
@@ -160,17 +164,18 @@ public class ListingService {
 
     // ---------- Apoyos privados ----------
 
-    private void guardAgainstChangesThatHurtReservations(FoodListing listing, ListingRequest request, int reserved) {
+    private void guardAgainstChangesThatHurtReservations(FoodListing listing, ListingRequest request, int reserved,
+            Instant pickupStart, Instant pickupDeadline) {
         if (request.quantity() < reserved) {
             throw ApiException.conflict("Ya hay " + reserved + " unidades reservadas: la cantidad no puede ser menor.");
         }
         if (request.free() != listing.isFree()) {
             throw ApiException.conflict("Con unidades reservadas no puedes cambiar entre gratuita y de pago.");
         }
-        if (!sameInstant(request.pickupStart(), listing.getPickupStart())) {
+        if (!pickupStart.equals(listing.getPickupStart())) {
             throw ApiException.conflict("Con unidades reservadas no puedes cambiar el inicio de la recogida.");
         }
-        if (toMillis(request.pickupDeadline()).isBefore(toMillis(listing.getPickupDeadline()))) {
+        if (pickupDeadline.isBefore(listing.getPickupDeadline())) {
             throw ApiException.conflict("Con unidades reservadas solo puedes ampliar la fecha límite, no acortarla.");
         }
     }
@@ -213,7 +218,8 @@ public class ListingService {
         return business;
     }
 
-    private void copyEditableFields(ListingRequest request, FoodListing listing, BigDecimal rescuePrice) {
+    private void copyEditableFields(ListingRequest request, FoodListing listing, BigDecimal rescuePrice,
+            Instant pickupStart, Instant pickupDeadline) {
         FoodCategory category = categoryRepository.findById(request.categoryId())
                 .orElseThrow(() -> ApiException.badRequest("La categoría no existe."));
         listing.setCategory(category);
@@ -223,22 +229,19 @@ public class ListingService {
         listing.setOriginalPrice(request.originalPrice());
         listing.setRescuePrice(rescuePrice);
         listing.setFree(request.free());
-        listing.setPickupStart(request.pickupStart());
-        listing.setPickupDeadline(request.pickupDeadline());
+        listing.setPickupStart(pickupStart);
+        listing.setPickupDeadline(pickupDeadline);
         listing.setPickupConditions(blankToNull(request.pickupConditions()));
         listing.setAllergens(blankToNull(request.allergens()));
     }
 
     /**
-     * PostgreSQL guarda microsegundos (redondeando) y un cliente puede enviar más precisión.
-     * Se compara en milisegundos para no confundir ese ruido con un cambio real de horario.
+     * Los horarios se guardan SIEMPRE a precisión de segundos. Así lo almacenado es idéntico al valor
+     * normalizado de cualquier petición, y no hay diferencias de microsegundos entre lo que envía el
+     * cliente y lo que redondea PostgreSQL (causa raíz de una comparación intermitente).
      */
-    private static Instant toMillis(Instant instant) {
-        return instant.truncatedTo(ChronoUnit.MILLIS);
-    }
-
-    private static boolean sameInstant(Instant first, Instant second) {
-        return toMillis(first).equals(toMillis(second));
+    private static Instant normalize(Instant instant) {
+        return instant.truncatedTo(ChronoUnit.SECONDS);
     }
 
     private static String blankToNull(String value) {

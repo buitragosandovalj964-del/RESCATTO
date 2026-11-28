@@ -254,6 +254,30 @@ class ListingApiTest extends ApiTestBase {
         }
     }
 
+    @Test
+    void hoursAreStoredAtSecondPrecisionSoEchoingThemBackIsNeverTreatedAsAChange() throws Exception {
+        AuthTestClient.Session owner = verifiedBusinessOwner();
+        // Fracciones que PostgreSQL redondea hacia ARRIBA (cruzando incluso el milisegundo): el caso que fallaba.
+        Instant base = Instant.now().plus(Duration.ofHours(1)).truncatedTo(java.time.temporal.ChronoUnit.SECONDS);
+        for (int nanos : new int[] {999_999_999, 999_999_500, 123_456_789, 500_000_500}) {
+            Map<String, Object> body = listingBody();
+            body.put("publishNow", true);
+            body.put("pickupStart", base.plusNanos(nanos));
+            body.put("pickupDeadline", base.plus(Duration.ofHours(3)).plusNanos(nanos));
+            UUID listingId = create(owner, body);
+
+            // Lo guardado no tiene fracción de segundo.
+            Instant stored = jdbcTemplate.queryForObject(
+                    "SELECT pickup_deadline FROM food_listing WHERE id = ?", java.sql.Timestamp.class, listingId)
+                    .toInstant();
+            assertThat(stored.getNano()).isZero();
+
+            simulateReserved(listingId, 1);
+            // Reenviar los mismos horarios (con su fracción) con unidades reservadas debe aceptarse.
+            send(put(BASE + "/" + listingId), owner, body).andExpect(status().isOk());
+        }
+    }
+
     // ---------- Pausar ----------
 
     @Test
