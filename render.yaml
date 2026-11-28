@@ -4,6 +4,8 @@ services:
     name: rescatto
     runtime: docker
     plan: free
+    # Misma región que la base de datos en Neon (us-east-2 = Ohio): menos latencia entre la app y la BD.
+    region: ohio
     healthCheckPath: /actuator/health
     envVars:
       # Los tres valores de la BD se pegan en el panel de Render (sync: false = no viven en el repositorio).
