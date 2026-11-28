@@ -23,6 +23,11 @@ export const negocioApi = {
     return data;
   },
 
+  async obtenerPanel(dias, signal) {
+    const { data } = await clienteApi.http.get('/businesses/me/dashboard', { params: { days: dias }, signal });
+    return data;
+  },
+
   // ----- Publicaciones -----
   async listarPublicaciones({ estado, pagina = 0, tamano = 20 } = {}, signal) {
     const { data } = await clienteApi.http.get('/businesses/me/listings', {
